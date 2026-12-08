@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interactive Scrollytelling Comic</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #0d0d12;
+      color: #f4f4f6;
+      font-family: 'Hind Siliguri', sans-serif;
+      overflow-x: hidden;
+    }
+
+    .intro {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 2rem;
+      background: radial-gradient(circle at center, #1d1d2b 0%, #0d0d12 75%);
+    }
+
+    .intro h1 {
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      margin-bottom: 1rem;
+      letter-spacing: 0.5px;
+    }
+
+    .intro p {
+      font-size: 1.1rem;
+      color: #a1a1b5;
+      margin-bottom: 2.5rem;
+    }
+
+    .scroll-hint {
+      font-size: 0.95rem;
+      padding: 0.6rem 1.4rem;
+      border: 1px solid #3c3c54;
+      border-radius: 999px;
+      color: #d4d4e2;
+      animation: bounce 2s infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(8px); }
+    }
+
+    /* পিন করা কমিক প্যানেল ট্র্যাক */
+    .panel-track {
+      height: 300vh;
+      position: relative;
+    }
+
+    .panel-stage {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      width: 100%;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .layer {
+      position: absolute;
+      will-change: transform, opacity;
+      pointer-events: none;
+    }
+
+    /* দৃশ্য ১: লাল সূর্য/গেট ও সিঁড়ি */
+    #scene-1 .panel-stage {
+      background: linear-gradient(180deg, #161824 0%, #261b2c 100%);
+    }
+
+    .red-sun {
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ff4b4b 0%, #b81414 100%);
+      box-shadow: 0 0 80px rgba(255, 59, 59, 0.45);
+      top: 22%;
+    }
+
+    .stairs-layer {
+      bottom: -5%;
+      width: 100%;
+      max-width: 900px;
+    }
+
+    .character-layer {
+      bottom: 14%;
+      width: 110px;
+    }
+
+    /* দৃশ্য ২: হাত বাড়ানো ও আলোর কণা */
+    #scene-2 .panel-stage {
+      background: linear-gradient(180deg, #10151c 0%, #1c2938 100%);
+    }
+
+    .glow-orb {
+      width: 160px;
+      height: 160px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #7ce8ff 0%, rgba(124, 232, 255, 0) 70%);
+      top: 25%;
+      right: 22%;
+    }
+
+    .hand-layer {
+      bottom: -8%;
+      left: 12%;
+      width: 340px;
+    }
+
+    /* ডায়ালগ / ন্যারেশন বক্স */
+    .dialogue-box {
+      position: absolute;
+      background: #ffffff;
+      color: #111116;
+      border: 3px solid #111116;
+      box-shadow: 6px 6px 0px #ff4b4b;
+      padding: 1rem 1.5rem;
+      max-width: 380px;
+      font-size: 1.15rem;
+      font-weight: 600;
+      line-height: 1.5;
+      opacity: 0;
+      transform: translateY(30px);
+      z-index: 10;
+    }
+
+    .dialogue-1 {
+      top: 14%;
+      left: 8%;
+    }
+
+    .dialogue-2 {
+      bottom: 14%;
+      right: 8%;
+      box-shadow: 6px 6px 0px #38bdf8;
+    }
+
+    .outro {
+      height: 60vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #0d0d12;
+      color: #8b8ba3;
+      font-size: 1.1rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="intro">
+    <h1>অধ্যায় ১: অজানা দরজা</h1>
+    <p>গল্পটি এগিয়ে নিতে নিচে স্ক্রল করুন</p>
+    <div class="scroll-hint">↓ নিচে স্ক্রল করুন</div>
+  </header>
+
+  <!-- দৃশ্য ১ -->
+  <section id="scene-1" class="panel-track">
+    <div class="panel-stage">
+      <!-- ব্যাকগ্রাউন্ড লেয়ার (নিজের ছবি দিলে <img src="bg.webp" class="layer red-sun" /> দিন) -->
+      <div class="layer red-sun"></div>
+
+      <!-- মিডগ্রাউন্ড লেয়ার: সিঁড়ি -->
+      <svg class="layer stairs-layer" viewBox="0 0 800 350" fill="none">
+        <polygon points="150,350 650,350 530,140 270,140" fill="#181822" />
+        <rect x="270" y="140" width="260" height="14" fill="#2c2c3d" />
+        <rect x="245" y="180" width="310" height="16" fill="#252534" />
+        <rect x="215" y="225" width="370" height="18" fill="#1f1f2c" />
+        <rect x="180" y="275" width="440" height="22" fill="#191924" />
+      </svg>
+
+      <!-- ফোরগ্রাউন্ড লেয়ার: চরিত্র -->
+      <svg class="layer character-layer" viewBox="0 0 120 220" fill="none">
+        <circle cx="60" cy="36" r="18" fill="#09090d" />
+        <path d="M35 65 C35 55, 85 55, 85 65 L98 190 L22 190 Z" fill="#09090d" />
+      </svg>
+
+      <!-- ডায়ালগ বক্স -->
+      <div class="dialogue-box dialogue-1">
+        “অনেকটা পথ পেরিয়ে অবশেষে লাল বৃত্তের দরজাটা সামনে এল...”
+      </div>
+    </div>
+  </section>
+
+  <!-- দৃশ্য ২ -->
+  <section id="scene-2" class="panel-track">
+    <div class="panel-stage">
+      <div class="layer glow-orb"></div>
+
+      <!-- হাত বাড়ানোর লেয়ার -->
+      <svg class="layer hand-layer" viewBox="0 0 300 260" fill="none">
+        <path d="M20 260 L95 145 L135 90 C142 80, 156 88, 149 99 L122 140 L175 72 C183 62, 196 71, 189 82 L145 142 L202 88 C210 80, 222 90, 214 99 L160 155 L218 118 C227 112, 236 123, 227 131 L145 200 L110 260 Z" fill="#e2e8f0" />
+      </svg>
+
+      <div class="dialogue-box dialogue-2">
+        “একবার ছুঁয়ে দেখলেই সব রহস্য পরিষ্কার হয়ে যাবে।”
+      </div>
+    </div>
+  </section>
+
+  <footer class="outro">
+    <p>সমাপ্ত — পরের পর্ব শীঘ্রই আসছে</p>
+  </footer>
+
+  <!-- GSAP, ScrollTrigger এবং Lenis CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/ScrollTrigger.min.js"></script>
+  <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
+
+  <script>
+    // ১. Lenis Smooth Scroll চালু করা
+    const lenis = new Lenis({
+      duration: 1.2,
+      smoothWheel: true
+    });
+
+    lenis.on("scroll", ScrollTrigger.update);
+
+    gsap.ticker.add((time) => {
+      lenis.raf(time * 1000);
+    });
+    gsap.ticker.lagSmoothing(0);
+
+    // ২. দৃশ্য ১ অ্যানিমেশন
+    gsap.registerPlugin(ScrollTrigger);
+
+    const tl1 = gsap.timeline({
+      scrollTrigger: {
+        trigger: "#scene-1",
+        start: "top top",
+        end: "bottom bottom",
+        scrub: 1
+      }
+    });
+
+    tl1.to("#scene-1 .red-sun", { scale: 1.5, y: -40 }, 0)
+       .to("#scene-1 .stairs-layer", { scale: 1.15, y: 40 }, 0)
+       .to("#scene-1 .character-layer", { y: -110, scale: 0.78 }, 0)
+       .to(".dialogue-1", { opacity: 1, y: 0, duration: 0.3 }, 0.35);
+
+    // ৩. দৃশ্য ২ অ্যানিমেশন
+    const tl2 = gsap.timeline({
+      scrollTrigger: {
+        trigger: "#scene-2",
+        start: "top top",
+        end: "bottom bottom",
+        scrub: 1
+      }
+    });
+
+    tl2.to("#scene-2 .glow-orb", { scale: 1.8, x: -60, y: 30 }, 0)
+       .to("#scene-2 .hand-layer", { x: 110, y: -95, scale: 1.12 }, 0)
+       .to(".dialogue-2", { opacity: 1, y: 0, duration: 0.3 }, 0.4);
+  </script>
+</body>
+</html>
